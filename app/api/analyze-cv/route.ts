@@ -47,6 +47,89 @@ async function analyzeCVFile(file: File) {
 
   const finalScore = Math.round(totalScore / categories.length)
 
+  // Create more detailed structured data for the interview
+  const structuredData = {
+    contact_info: {
+      name: "Alex Johnson",
+      email: "alex.johnson@example.com",
+      phone: "+1 (555) 123-4567",
+      linkedin: "linkedin.com/in/alexjohnson",
+      location: "San Francisco, CA",
+    },
+    professional_summary:
+      "Senior software engineer with 8+ years of experience in full-stack development, specializing in React, Node.js, and cloud architecture. Proven track record of delivering scalable applications and leading development teams.",
+    education: [
+      {
+        degree: "Master of Science in Computer Science",
+        institution: "Stanford University",
+        year: "2015",
+        gpa: "3.8",
+      },
+      {
+        degree: "Bachelor of Science in Software Engineering",
+        institution: "University of California, Berkeley",
+        year: "2013",
+        gpa: "3.7",
+      },
+    ],
+    experience: [
+      {
+        title: "Senior Software Engineer",
+        company: "TechCorp Inc.",
+        duration: "2019 - Present",
+        location: "San Francisco, CA",
+        responsibilities: [
+          "Lead a team of 5 developers building cloud-native applications",
+          "Architected and implemented microservices using Node.js and Docker",
+          "Reduced API response time by 40% through optimization and caching strategies",
+          "Implemented CI/CD pipelines using GitHub Actions and AWS",
+        ],
+      },
+      {
+        title: "Software Engineer",
+        company: "InnovateSoft",
+        duration: "2015 - 2019",
+        location: "San Jose, CA",
+        responsibilities: [
+          "Developed front-end applications using React and Redux",
+          "Built RESTful APIs using Express.js and MongoDB",
+          "Implemented authentication and authorization systems",
+          "Collaborated with UX designers to improve user experience",
+        ],
+      },
+    ],
+    skills: {
+      technical_skills: ["Full-stack Development", "Cloud Architecture", "Database Design", "API Development"],
+      programming_languages: ["JavaScript", "TypeScript", "Python", "Java", "SQL"],
+      frameworks_tools: ["React", "Node.js", "Express", "MongoDB", "AWS", "Docker", "Kubernetes"],
+      soft_skills: ["Team Leadership", "Project Management", "Communication", "Problem Solving"],
+    },
+    projects: [
+      {
+        name: "E-commerce Platform",
+        description: "Built a scalable e-commerce platform handling 10,000+ daily users",
+        technologies: ["React", "Node.js", "MongoDB", "AWS"],
+      },
+      {
+        name: "Real-time Analytics Dashboard",
+        description: "Developed a real-time analytics dashboard for monitoring system performance",
+        technologies: ["React", "WebSockets", "D3.js", "Express"],
+      },
+    ],
+    certifications: [
+      {
+        name: "AWS Certified Solutions Architect",
+        issuer: "Amazon Web Services",
+        date: "2020",
+      },
+      {
+        name: "Certified Kubernetes Administrator",
+        issuer: "Cloud Native Computing Foundation",
+        date: "2021",
+      },
+    ],
+  }
+
   return {
     summary: `This candidate presents a well-structured CV with ${finalScore >= 70 ? "strong" : finalScore >= 50 ? "solid" : "developing"} professional qualifications. The resume demonstrates relevant experience and skills across multiple domains, with particular strength in technical areas. The candidate shows a good balance of educational background and practical experience, making them a competitive applicant for various roles.`,
 
@@ -91,12 +174,7 @@ Review fundamental concepts in your field and be ready to discuss specific techn
 
     category_scores: categoryScores,
     final_score: finalScore,
-    structured_data: {
-      contact_info: {
-        name: "Sample Candidate",
-        email: "candidate@example.com",
-      },
-    },
+    structured_data: structuredData,
   }
 }
 

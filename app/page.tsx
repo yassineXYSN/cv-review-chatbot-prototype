@@ -5,10 +5,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Upload, FileText, Brain, Star, Lightbulb, TrendingUp, AlertCircle, Target, Award } from "lucide-react"
+import { Upload, FileText, Brain, Star, Lightbulb, TrendingUp, AlertCircle, Award, MessageSquare } from "lucide-react"
 import { CVDropzone } from "@/components/cv-dropzone"
 import { ScoreCard } from "@/components/score-card"
 import { LoadingAnalysis } from "@/components/loading-analysis"
+import { InterviewChatbot } from "@/components/interview-chatbot"
 
 interface AnalysisResult {
   summary: string
@@ -32,11 +33,15 @@ export default function CVAnalyzer() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [truthScore, setTruthScore] = useState<number | null>(null)
+  const [truthFeedback, setTruthFeedback] = useState<string>("")
 
   const handleFileUpload = async (file: File) => {
     setIsAnalyzing(true)
     setError(null)
     setAnalysisResult(null)
+    setTruthScore(null)
+    setTruthFeedback("")
 
     try {
       const formData = new FormData()
@@ -58,6 +63,11 @@ export default function CVAnalyzer() {
     } finally {
       setIsAnalyzing(false)
     }
+  }
+
+  const handleInterviewComplete = (score: number, feedback: string) => {
+    setTruthScore(score)
+    setTruthFeedback(feedback)
   }
 
   const getScoreColor = (score: number) => {
@@ -98,8 +108,8 @@ export default function CVAnalyzer() {
               <span>Category Scoring</span>
             </div>
             <div className="flex items-center gap-2 text-slate-300">
-              <Lightbulb className="h-5 w-5 text-purple-400" />
-              <span>Improvement Tips</span>
+              <MessageSquare className="h-5 w-5 text-purple-400" />
+              <span>Interactive Interview</span>
             </div>
           </div>
         </div>
@@ -145,41 +155,55 @@ export default function CVAnalyzer() {
         {analysisResult && (
           <div className="space-y-8">
             {/* Final Score Header */}
-            <Card className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-purple-500/50">
-              <CardContent className="p-8 text-center">
-                <div className="flex items-center justify-center gap-4 mb-4">
-                  <Award className="h-8 w-8 text-yellow-400" />
-                  <h2 className="text-3xl font-bold text-white">Overall CV Score</h2>
-                </div>
-                <div className={`text-6xl font-bold mb-2 ${getScoreColor(analysisResult.final_score)}`}>
-                  {analysisResult.final_score}%
-                </div>
-                <Badge variant={getScoreBadgeVariant(analysisResult.final_score)} className="text-lg px-4 py-1">
-                  {analysisResult.final_score >= 80
-                    ? "Excellent"
-                    : analysisResult.final_score >= 60
-                      ? "Good"
-                      : "Needs Improvement"}
-                </Badge>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-purple-500/50">
+                <CardContent className="p-8 text-center">
+                  <div className="flex items-center justify-center gap-4 mb-4">
+                    <Award className="h-8 w-8 text-yellow-400" />
+                    <h2 className="text-3xl font-bold text-white">Overall CV Score</h2>
+                  </div>
+                  <div className={`text-6xl font-bold mb-2 ${getScoreColor(analysisResult.final_score)}`}>
+                    {analysisResult.final_score}%
+                  </div>
+                  <Badge variant={getScoreBadgeVariant(analysisResult.final_score)} className="text-lg px-4 py-1">
+                    {analysisResult.final_score >= 80
+                      ? "Excellent"
+                      : analysisResult.final_score >= 60
+                        ? "Good"
+                        : "Needs Improvement"}
+                  </Badge>
+                </CardContent>
+              </Card>
+
+              {truthScore !== null && (
+                <Card className="bg-gradient-to-r from-slate-900/50 to-slate-800/50 border-slate-700">
+                  <CardContent className="p-8 text-center">
+                    <div className="flex items-center justify-center gap-4 mb-4">
+                      <MessageSquare className="h-8 w-8 text-blue-400" />
+                      <h2 className="text-3xl font-bold text-white">Interview Truthfulness</h2>
+                    </div>
+                    <div className={`text-6xl font-bold mb-2 ${getScoreColor(truthScore)}`}>{truthScore}%</div>
+                    <Badge variant={getScoreBadgeVariant(truthScore)} className="text-lg px-4 py-1">
+                      {truthScore >= 80 ? "Highly Consistent" : truthScore >= 60 ? "Mostly Consistent" : "Inconsistent"}
+                    </Badge>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
 
             {/* Analysis Tabs */}
             <Card className="bg-slate-800/50 border-slate-700">
               <CardContent className="p-6">
                 <Tabs defaultValue="summary" className="w-full">
-                  <TabsList className="grid w-full grid-cols-4 bg-slate-700/50">
+                  <TabsList className="grid w-full grid-cols-3 bg-slate-700/50">
                     <TabsTrigger value="summary" className="data-[state=active]:bg-purple-600">
                       Summary
                     </TabsTrigger>
                     <TabsTrigger value="scores" className="data-[state=active]:bg-purple-600">
                       Category Scores
                     </TabsTrigger>
-                    <TabsTrigger value="improvements" className="data-[state=active]:bg-purple-600">
-                      Improvements
-                    </TabsTrigger>
                     <TabsTrigger value="interview" className="data-[state=active]:bg-purple-600">
-                      Interview Prep
+                      Interview
                     </TabsTrigger>
                   </TabsList>
 
@@ -191,6 +215,18 @@ export default function CVAnalyzer() {
                       </div>
                       <div className="prose prose-invert max-w-none">
                         <p className="text-slate-300 leading-relaxed whitespace-pre-line">{analysisResult.summary}</p>
+                      </div>
+
+                      <div className="mt-8">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Lightbulb className="h-5 w-5 text-purple-400" />
+                          <h3 className="text-xl font-semibold text-white">Improvement Suggestions</h3>
+                        </div>
+                        <div className="prose prose-invert max-w-none">
+                          <p className="text-slate-300 leading-relaxed whitespace-pre-line">
+                            {analysisResult.improvements}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </TabsContent>
@@ -216,32 +252,21 @@ export default function CVAnalyzer() {
                     </div>
                   </TabsContent>
 
-                  <TabsContent value="improvements" className="mt-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 mb-4">
-                        <Lightbulb className="h-5 w-5 text-purple-400" />
-                        <h3 className="text-xl font-semibold text-white">Improvement Suggestions</h3>
-                      </div>
-                      <div className="prose prose-invert max-w-none">
-                        <p className="text-slate-300 leading-relaxed whitespace-pre-line">
-                          {analysisResult.improvements}
-                        </p>
-                      </div>
-                    </div>
-                  </TabsContent>
-
                   <TabsContent value="interview" className="mt-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 mb-4">
-                        <Target className="h-5 w-5 text-purple-400" />
-                        <h3 className="text-xl font-semibold text-white">Interview Preparation</h3>
+                    <InterviewChatbot
+                      cvData={analysisResult.structured_data}
+                      onInterviewComplete={handleInterviewComplete}
+                    />
+
+                    {truthScore !== null && (
+                      <div className="mt-6 p-4 bg-slate-700/50 rounded-lg border border-slate-600">
+                        <div className="flex items-center gap-2 mb-3">
+                          <MessageSquare className="h-5 w-5 text-purple-400" />
+                          <h3 className="text-lg font-semibold text-white">Interview Assessment</h3>
+                        </div>
+                        <p className="text-slate-300 whitespace-pre-line">{truthFeedback}</p>
                       </div>
-                      <div className="prose prose-invert max-w-none">
-                        <p className="text-slate-300 leading-relaxed whitespace-pre-line">
-                          {analysisResult.interview_prep}
-                        </p>
-                      </div>
-                    </div>
+                    )}
                   </TabsContent>
                 </Tabs>
               </CardContent>
@@ -253,6 +278,8 @@ export default function CVAnalyzer() {
                 onClick={() => {
                   setAnalysisResult(null)
                   setError(null)
+                  setTruthScore(null)
+                  setTruthFeedback("")
                 }}
                 size="lg"
                 className="bg-purple-600 hover:bg-purple-700"
